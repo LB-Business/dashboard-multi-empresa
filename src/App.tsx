@@ -7,6 +7,8 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
+import Landing from "./pages/public/Landing";
+import { useBusinessType } from "@/hooks/useBusinessType";
 import LoginPage from "./pages/Login";
 import SignupPage from "./pages/Signup";
 import ForgotPasswordPage from "./pages/ForgotPassword";
@@ -38,6 +40,12 @@ import PublicBookingPage from "./pages/public/PublicBookingPage";
 
 const queryClient = new QueryClient();
 
+function QuestionsRoute() {
+  const { businessType, isLoading } = useBusinessType();
+  if (isLoading) return <p className="p-6">Cargando negocio…</p>;
+  return businessType === "concesionaria" ? <Navigate to="/dashboard" replace /> : <MercadoLibreQuestionsPage />;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -46,7 +54,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/" element={<Landing />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -175,7 +183,7 @@ const App = () => (
                 path="mercadolibre/questions"
                 element={
                   <ProtectedRoute allowedRoles={["OWNER", "ADMIN", "EDITOR"]}>
-                    <MercadoLibreQuestionsPage />
+                    <QuestionsRoute />
                   </ProtectedRoute>
                 }
               />

@@ -16,6 +16,7 @@ import {
 import { uploadsService } from "@/services/uploads.service";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 import { MercadoLibreSettings } from "./MercadoLibreSettings";
 
 type DayKey =
@@ -106,6 +107,7 @@ function formToWeeklyAvailability(form: WeeklyForm): WeeklyAvailability {
 }
 
 export default function SettingsPage() {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -115,7 +117,7 @@ export default function SettingsPage() {
     isError: businessError,
     refetch: refetchBusiness,
   } = useQuery({
-    queryKey: ["my-business"],
+    queryKey: ["my-business", user?.businessId || user?.id],
     queryFn: businessesService.getMyBusiness,
   });
 
@@ -306,7 +308,7 @@ export default function SettingsPage() {
       />
 
       <div className="p-6 max-w-4xl space-y-6">
-        <MercadoLibreSettings />
+        {(business?.businessType || user?.businessType || user?.business?.businessType || "").trim().toLowerCase() !== "concesionaria" && <MercadoLibreSettings />}
 
         <SettingsBlock
           title="Business Name"

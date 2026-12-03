@@ -6,6 +6,8 @@ export interface AuthUser {
   email: string;
   role: UserRole;
   businessId?: string;
+  businessType?: string | null;
+  business?: { businessType?: string | null };
   businessName?: string;
   businessLogoUrl?: string;
   isActive?: boolean;

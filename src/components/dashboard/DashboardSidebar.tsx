@@ -23,8 +23,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { UserRole } from "@/types/auth";
 import { LucideIcon } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { businessesService } from "@/services/businesses.service";
+import { useBusinessType } from "@/hooks/useBusinessType";
 
 interface NavItem {
   title: string;
@@ -98,7 +97,7 @@ const navItems: NavItem[] = [
     icon: MessageCircle,
     path: "/dashboard/mercadolibre/questions",
     roles: ["OWNER", "ADMIN", "EDITOR"],
-    showForBusinessTypes: ["inmobiliaria", "concesionaria"],
+    showForBusinessTypes: ["inmobiliaria"],
   },
 
   {
@@ -149,19 +148,8 @@ export function DashboardSidebar() {
 
   const role = user?.role;
 
-  const { data: business } = useQuery({
-  queryKey: ["my-business"],
-  queryFn: businessesService.getMyBusiness,
-  enabled: !!user && role !== "SUPER_ADMIN",
-});
+  const { businessType } = useBusinessType();
 
-const businessType =
-  business?.businessType ||
-  (user as any)?.businessType ||
-  (user as any)?.business?.businessType ||
-  "";
-
-  
   const visibleItems = navItems.filter((item) => {
     if (!role || !item.roles.includes(role)) return false;
 
